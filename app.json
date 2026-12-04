@@ -1,3 +1,4 @@
+```json
 {
   "expo": {
     "name": "iSimple",
@@ -8,6 +9,7 @@
     "scheme": "isimple",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.legacysatoru.isimple",
       "icon": "./assets/expo.icon"
     },
     "android": {
@@ -40,3 +42,4 @@
     }
   }
 }
+```
