@@ -1,98 +1,292 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+const questions = [
+  {
+    question: 'ئەگەر ماسی لە ئاودا بمرێت، چی ڕوودەدات؟ 🐟',
+    answers: ['دەفڕێت', 'دەبێتە ماسیی مردوو 😂', 'دەبێتە باڵندە'],
+    correct: 1,
+  },
+  {
+    question: 'کامەیان پێویستی بە خواردن نییە؟ 🤔',
+    answers: ['مرۆڤ', 'مۆبایل', 'شیر'],
+    correct: 1,
+  },
+  {
+    question: 'ئەگەر کەسێک لە خەودا بخەوێت، چی دەکات؟ 😴',
+    answers: ['دەخەوێت', 'دەڕوات', 'دەفڕێت'],
+    correct: 0,
+  },
+  {
+    question: 'کامەیان زیاتر دەترسێت؟ 😂',
+    answers: ['پشیلە', 'ئەو کەسەی کارەبای لەسەرە', 'فیل'],
+    correct: 1,
+  },
+  {
+    question: 'ئەگەر مۆبایلەکەت قسە بکات، یەکەم چی دەڵێت؟ 📱',
+    answers: ['تکایە شارژم بکە!', 'سڵاو ئەزیزم', 'من پاشا‌م'],
+    correct: 0,
+  },
+];
 
 export default function HomeScreen() {
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const question = questions[current];
+
+  function chooseAnswer(index: number) {
+    if (selected !== null) return;
+
+    setSelected(index);
+
+    if (index === question.correct) {
+      setScore(score + 1);
+    }
+  }
+
+  function nextQuestion() {
+    if (current === questions.length - 1) {
+      setFinished(true);
+    } else {
+      setCurrent(current + 1);
+      setSelected(null);
+    }
+  }
+
+  function restartGame() {
+    setCurrent(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.logo}>iSIMPLE 🎮</Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        {!finished ? (
+          <>
+            <Text style={styles.subtitle}>بەخێربێیت بۆ</Text>
+            <Text style={styles.title}>Crazy Quiz 😂</Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+            <View style={styles.scoreBox}>
+              <Text style={styles.scoreText}>
+                خاڵەکان: {score} ⭐
+              </Text>
+              <Text style={styles.progress}>
+                پرسیاری {current + 1} لە {questions.length}
+              </Text>
+            </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+            <View style={styles.questionBox}>
+              <Text style={styles.question}>
+                {question.question}
+              </Text>
+            </View>
+
+            {question.answers.map((answer, index) => {
+              let buttonStyle = styles.answer;
+
+              if (selected !== null && index === question.correct) {
+                buttonStyle = styles.correct;
+              } else if (selected === index) {
+                buttonStyle = styles.wrong;
+              }
+
+              return (
+                <Pressable
+                  key={index}
+                  style={buttonStyle}
+                  onPress={() => chooseAnswer(index)}
+                >
+                  <Text style={styles.answerText}>{answer}</Text>
+                </Pressable>
+              );
+            })}
+
+            {selected !== null && (
+              <>
+                <Text style={styles.feedback}>
+                  {selected === question.correct
+                    ? 'ئافەرین! وەڵامی دروستە! 🎉'
+                    : 'ئای! هەڵەت کرد 😂'}
+                </Text>
+
+                <Pressable style={styles.nextButton} onPress={nextQuestion}>
+                  <Text style={styles.nextText}>
+                    {current === questions.length - 1
+                      ? 'بینینی ئەنجام 🏆'
+                      : 'پرسیاری داهاتوو ←'}
+                  </Text>
+                </Pressable>
+              </>
+            )}
+          </>
+        ) : (
+          <View style={styles.resultBox}>
+            <Text style={styles.resultEmoji}>🏆</Text>
+            <Text style={styles.title}>تەواو بوو!</Text>
+            <Text style={styles.resultText}>
+              خاڵەکانت: {score} لە {questions.length}
+            </Text>
+            <Text style={styles.feedback}>
+              {score === questions.length
+                ? 'تۆ پاڵەوانی پرسیارە شێتانەکانیت! 🔥'
+                : 'جارێکی تر تاقی بکەرەوە! 😎'}
+            </Text>
+
+            <Pressable style={styles.nextButton} onPress={restartGame}>
+              <Text style={styles.nextText}>دووبارە یاری بکە 🔄</Text>
+            </Pressable>
+          </View>
+        )}
+
+        <Text style={styles.footer}>iSimple • Play & Laugh ❤️</Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: '#100B20',
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
+  content: {
+    flexGrow: 1,
+    padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  },
+  logo: {
+    color: '#C9A7FF',
+    fontSize: 25,
+    fontWeight: '900',
+    marginBottom: 35,
+  },
+  subtitle: {
+    color: '#B9A9D3',
+    fontSize: 17,
   },
   title: {
+    color: '#FFFFFF',
+    fontSize: 34,
+    fontWeight: '900',
+    marginTop: 8,
+    marginBottom: 25,
+  },
+  scoreBox: {
+    width: '100%',
+    backgroundColor: '#211638',
+    borderRadius: 18,
+    padding: 17,
+    marginBottom: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  scoreText: {
+    color: '#FFD36A',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  progress: {
+    color: '#D5C9E8',
+    fontSize: 14,
+  },
+  questionBox: {
+    width: '100%',
+    backgroundColor: '#2A1C43',
+    borderRadius: 22,
+    padding: 25,
+    marginBottom: 20,
+    minHeight: 125,
+    justifyContent: 'center',
+  },
+  question: {
+    color: '#FFFFFF',
+    fontSize: 21,
+    fontWeight: 'bold',
     textAlign: 'center',
+    lineHeight: 36,
   },
-  code: {
-    textTransform: 'uppercase',
+  answer: {
+    width: '100%',
+    backgroundColor: '#211638',
+    borderWidth: 1,
+    borderColor: '#62458D',
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 12,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  correct: {
+    width: '100%',
+    backgroundColor: '#176B48',
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 12,
+  },
+  wrong: {
+    width: '100%',
+    backgroundColor: '#A52C43',
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 12,
+  },
+  answerText: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    textAlign: 'center',
+    fontWeight: '600',
+  },
+  feedback: {
+    color: '#FFD36A',
+    fontSize: 19,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginVertical: 18,
+  },
+  nextButton: {
+    width: '100%',
+    backgroundColor: '#9B65F5',
+    padding: 18,
+    borderRadius: 16,
+    marginTop: 12,
+  },
+  nextText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    textAlign: 'center',
+    fontWeight: 'bold',
+  },
+  resultBox: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  resultEmoji: {
+    fontSize: 75,
+    marginBottom: 20,
+  },
+  resultText: {
+    color: '#FFFFFF',
+    fontSize: 23,
+    fontWeight: 'bold',
+    marginVertical: 20,
+  },
+  footer: {
+    color: '#74658D',
+    fontSize: 12,
+    marginTop: 40,
   },
 });
