@@ -1,11 +1,11 @@
-
-import React, { useState } from 'react';
+import { Link } from 'expo-router';
+import { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
   Pressable,
   ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -35,6 +35,81 @@ const questions = [
     answers: ['تکایە شارژم بکە!', 'سڵاو ئەزیزم', 'من پاشا‌م'],
     correct: 0,
   },
+  {
+    question: 'کام ئاژەڵ ناتوانێت بپەڕێتەوە؟ 🐘',
+    answers: ['پشیلە', 'فیل', 'باڵندە'],
+    correct: 1,
+  },
+  {
+    question: 'ئەگەر لە مانگدا بپەڕیت، چی دەبێت؟ 🌙',
+    answers: ['زیاتر دەبەزیت', 'دەبیتە ماسی', 'دەچیتە ژێر زەوی'],
+    correct: 0,
+  },
+  {
+    question: 'کامەیان لە سەرما دا دەتوانێت بتپارێزێت؟ ❄️',
+    answers: ['سەهۆڵ', 'پەتوو', 'کولێر'],
+    correct: 1,
+  },
+  {
+    question: 'ئەگەر کاتژمێر بوەستێت، چی دەبێت؟ ⏰',
+    answers: ['کات وەستاوە', 'کاتژمێر دەخەوێت', 'ڕۆژ دەبێتە شەو'],
+    correct: 0,
+  },
+  {
+    question: 'کامەیان دەتوانێت لە ئاسماندا بفڕێت؟ ✈️',
+    answers: ['پاسکیل', 'فڕۆکە', 'مێز'],
+    correct: 1,
+  },
+  {
+    question: 'ئەگەر پێڵاوەکانت لە پێت نەبن، لە کوێن؟ 👟',
+    answers: ['لە دەستت', 'لە پێت نین!', 'لە ئاسمان'],
+    correct: 1,
+  },
+  {
+    question: 'کامەیان بۆ نووسین بەکاردێت؟ ✏️',
+    answers: ['قەڵەم', 'قاپ', 'پەنجەرە'],
+    correct: 0,
+  },
+  {
+    question: 'ئەگەر سەگێک قسەی مرۆڤی بزانێت، چی دەکات؟ 🐶',
+    answers: ['دەبێتە مامۆستا', 'دەفڕێت', 'دەبێتە ماسی'],
+    correct: 0,
+  },
+  {
+    question: 'کامەیان لە شەودا دەدرەوشێتەوە؟ 🌟',
+    answers: ['خۆر', 'ئەستێرە', 'مێز'],
+    correct: 1,
+  },
+  {
+    question: 'ئەگەر چەتری لە ژێر باراندا نەبێت، چی ڕوودەدات؟ ☔',
+    answers: ['تەڕ دەبیت', 'دەفڕیت', 'دەبیتە دار'],
+    correct: 0,
+  },
+  {
+    question: 'کامەیان ددانەکانی بەکاردەهێنێت بۆ خواردن؟ 🦁',
+    answers: ['شێر', 'گوڵ', 'بەرد'],
+    correct: 0,
+  },
+  {
+    question: 'ئەگەر ئاو بخەیتە فریزەر، چی لێ دەبێت؟ 🧊',
+    answers: ['دەبێتە ئاگر', 'دەبێتە سەهۆڵ', 'دەبێتە هەوا'],
+    correct: 1,
+  },
+  {
+    question: 'کامەیان بۆ پێوانەکردنی پلەی گەرمییە؟ 🌡️',
+    answers: ['تێرمۆمێتەر', 'کاتژمێر', 'مۆبایل'],
+    correct: 0,
+  },
+  {
+    question: 'ئەگەر لە خۆت بپرسیت کێیت، کێ وەڵامت دەداتەوە؟ 😂',
+    answers: ['خۆت', 'پشیلە', 'پۆلیس'],
+    correct: 0,
+  },
+  {
+    question: 'کامەیان پێویستی بە شارژکردن هەیە؟ 🔋',
+    answers: ['بەرد', 'مۆبایل', 'دار'],
+    correct: 1,
+  },
 ];
 
 export default function HomeScreen() {
@@ -51,7 +126,7 @@ export default function HomeScreen() {
     setSelected(index);
 
     if (index === question.correct) {
-      setScore(score + 1);
+      setScore((previous) => previous + 1);
     }
   }
 
@@ -59,7 +134,7 @@ export default function HomeScreen() {
     if (current === questions.length - 1) {
       setFinished(true);
     } else {
-      setCurrent(current + 1);
+      setCurrent((previous) => previous + 1);
       setSelected(null);
     }
   }
@@ -76,6 +151,17 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.logo}>iSIMPLE 🎮</Text>
 
+        <Link href="/world" asChild>
+          <Pressable style={styles.worldButton}>
+            <Text style={styles.worldButtonText}>
+              🌍 ENTER ERBIL WORLD
+            </Text>
+            <Text style={styles.worldSubText}>
+              Explore Erbil in 3D
+            </Text>
+          </Pressable>
+        </Link>
+
         {!finished ? (
           <>
             <Text style={styles.subtitle}>بەخێربێیت بۆ</Text>
@@ -88,6 +174,15 @@ export default function HomeScreen() {
               <Text style={styles.progress}>
                 پرسیاری {current + 1} لە {questions.length}
               </Text>
+            </View>
+
+            <View style={styles.progressBar}>
+              <View
+                style={[
+                  styles.progressFill,
+                  { width: `${((current + 1) / questions.length) * 100}%` },
+                ]}
+              />
             </View>
 
             <View style={styles.questionBox}>
@@ -141,10 +236,13 @@ export default function HomeScreen() {
             <Text style={styles.resultText}>
               خاڵەکانت: {score} لە {questions.length}
             </Text>
+
             <Text style={styles.feedback}>
               {score === questions.length
                 ? 'تۆ پاڵەوانی پرسیارە شێتانەکانیت! 🔥'
-                : 'جارێکی تر تاقی بکەرەوە! 😎'}
+                : score >= 10
+                ? 'زۆر باشە! تۆ زیرەکیت! 😎'
+                : 'جارێکی تر تاقی بکەرەوە! 💪'}
             </Text>
 
             <Pressable style={styles.nextButton} onPress={restartGame}>
@@ -174,7 +272,27 @@ const styles = StyleSheet.create({
     color: '#C9A7FF',
     fontSize: 25,
     fontWeight: '900',
-    marginBottom: 35,
+    marginBottom: 25,
+  },
+  worldButton: {
+    width: '100%',
+    backgroundColor: '#176B48',
+    borderWidth: 1,
+    borderColor: '#42C98A',
+    borderRadius: 18,
+    padding: 18,
+    marginBottom: 30,
+    alignItems: 'center',
+  },
+  worldButtonText: {
+    color: '#FFFFFF',
+    fontSize: 19,
+    fontWeight: '900',
+  },
+  worldSubText: {
+    color: '#C5F5DC',
+    fontSize: 13,
+    marginTop: 6,
   },
   subtitle: {
     color: '#B9A9D3',
@@ -192,7 +310,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#211638',
     borderRadius: 18,
     padding: 17,
-    marginBottom: 20,
+    marginBottom: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
@@ -204,6 +322,19 @@ const styles = StyleSheet.create({
   progress: {
     color: '#D5C9E8',
     fontSize: 14,
+  },
+  progressBar: {
+    width: '100%',
+    height: 7,
+    backgroundColor: '#302342',
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginBottom: 20,
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#9B65F5',
+    borderRadius: 10,
   },
   questionBox: {
     width: '100%',
